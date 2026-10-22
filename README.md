@@ -4,8 +4,9 @@ Dual DRV8837 DC driver library and STM32F103 firmware for the CNFX dc-drv
 board. The library and the PCB firmware live in the same repository; the
 library is still importable from any other PlatformIO project.
 
-The CAN core is [cnfx-can](https://github.com/Galacs/cnfx-can). This repository
-owns the motor command message and the dc-drv semantics.
+The CAN core is [cnfx-can](https://github.com/Galacs/cnfx-can). The library
+owns the motor command message and the client-side `Motor` API. The
+board-specific pin map and DRV8837 output code live in the firmware folder.
 
 ## User API
 
@@ -32,8 +33,7 @@ void loop() {
 - `Motor(can, node, channel)`: `channel` 0 is DC_1, channel 1 is DC_2.
 - `set_speed(percent)` / `set_pwm(percent)`: PWM duty in percent. The firmware
   uses Arduino `constrain` and `map` to clamp `-100..+100` into `0..255`.
-- `stop()`: `set_speed(0)`. The firmware drives both IN pins high, which is
-  the DRV8837 active-brake state.
+- `stop()`: `set_speed(0)`. The firmware drives both IN pins low (coast).
 
 The dc-drv has no encoder, so `set_speed` is PWM percent and the wire message
 carries `mode = PWM`. Closed-loop cards will expose their own `set_speed` in
@@ -58,7 +58,6 @@ The dc-drv firmware accepts `PWM` only; `SPEED`/`POSITION` are ignored until a
 closed-loop card implements them. No static asserts are repeated here; the
 `CAN_STRUCT` macro in `cnfx-can` checks size, trivial copyability and 11-bit ID
 range.
-
 
 ## Import in another project
 
