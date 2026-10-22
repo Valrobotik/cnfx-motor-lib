@@ -1,0 +1,8 @@
+{
+  "name": "cnfx-dc-drv",
+  "version": "0.1.0",
+  "description": "Dual DRV8837 DC driver library and firmware for CNFX robots.",
+  "keywords": "can, motor, dc, drv8837, stm32, esp32",
+  "frameworks": "arduino",
+  "platforms": "*"
+}
