@@ -1,14 +1,16 @@
 # cnfx-motor-lib
 
-Motor control library and firmware for the CNFX dev-dc-drv and quad-dc-drv
-boards. The library and the PCB firmware live in the same repository; the
-library is still importable from any other PlatformIO project.
+Bibliothèque de commande moteur et firmware pour les cartes CNFX dev-dc-drv et
+quad-dc-drv. La bibliothèque et le firmware des cartes se trouvent dans le même
+dépôt. La bibliothèque reste importable depuis n'importe quel autre projet
+PlatformIO.
 
-The CAN core is [cnfx-can](https://github.com/Valrobotik/cnfx-can). The library
-owns the motor command message and the client-side `Motor` API. The
-board-specific pin map and DRV8837 output code live in the firmware folder.
+La bibliothèque de transport CAN est [cnfx-can](https://github.com/Valrobotik/cnfx-can).
+La bibliothèque possède le message de commande moteur et l'API `Motor` côté
+client. Le plan de brochage propre à la carte et le code de sortie DRV8837 se
+trouvent dans le dossier `firmware`.
 
-## User API
+## API utilisateur
 
 ```cpp
 #include <cnfx_can/cnfx_can.h>
@@ -18,11 +20,11 @@ using cnfx::can::CanController;
 using cnfx::dcdrv::Motor;
 
 CanController can;
-Motor motor(can, 1, 0);   // board node 1, channel 0
+Motor motor(can, 1, 0);   // nœud 1 de la carte, canal 0
 
 void setup() {
-  can.begin(GPIO_NUM_11, GPIO_NUM_12);  // ESP32 example: RX, TX
-  motor.set_speed(50);                  // 50 % PWM
+  can.begin(GPIO_NUM_11, GPIO_NUM_12);  // exemple ESP32 (RX, TX)
+  motor.set_speed(50);                  // PWM à 50 %
 }
 
 void loop() {
@@ -30,18 +32,22 @@ void loop() {
 }
 ```
 
-- `Motor(can, node, channel)`: `channel` 0 is DC_1, channel 1 is DC_2.
-- `set_speed(percent)` / `set_pwm(percent)`: PWM duty in percent. The firmware
-  uses Arduino `constrain` and `map` to clamp `-100..+100` into `0..255`.
-- `stop()`: `set_speed(0)`. The firmware drives both IN pins low (coast).
+- `Motor(can, node, channel)` prend le nœud et le canal. Le canal 0 correspond à
+  DC_1 et le canal 1 à DC_2.
+- `set_speed(percent)` et `set_pwm(percent)` règlent le rapport cyclique PWM en
+  pourcentage. Le firmware utilise `constrain` et `map` d'Arduino pour ramener
+  `-100..+100` dans `0..255`.
+- `stop()` appelle `set_speed(0)`. Le firmware met les deux broches IN à l'état
+  bas (roue libre).
 
-The dc-drv has no encoder, so `set_speed` is PWM percent and the wire message
-carries `mode = PWM`. Closed-loop cards will expose their own `set_speed` in
-rad/s and a `set_position` in rad, using the same message envelope.
+La carte dc-drv n'a pas de codeur, donc `set_speed` est un pourcentage de PWM et
+le message sur le bus transporte `mode = PWM`. Les cartes à asservissement
+exposeront leur propre `set_speed` en rad/s et un `set_position` en rad, avec la
+même enveloppe de message.
 
-## Wire message
+## Message sur le bus
 
-Defined in `include/cnfx_dc_drv/messages.h`:
+Le message est défini dans `include/cnfx_dc_drv/messages.h`.
 
 ```cpp
 CAN_STRUCT(t_command, cnfx::can::make_id(1, 0),
@@ -52,18 +58,18 @@ CAN_STRUCT(t_command, cnfx::can::make_id(1, 0),
 );
 ```
 
-`Mode` values: `PWM = 0` (percent), `SPEED = 1` (rad/s), `POSITION = 2` (rad).
+`Mode` prend les valeurs `PWM = 0` (pourcentage), `SPEED = 1` (rad/s) et
+`POSITION = 2` (rad).
 
-The dc-drv firmware accepts `PWM` only; `SPEED`/`POSITION` are ignored until a
-closed-loop card implements them. No static asserts are repeated here; the
-`CAN_STRUCT` macro in `cnfx-can` checks size, trivial copyability and 11-bit ID
-range.
+Le firmware dc-drv accepte uniquement `PWM`. `SPEED` et `POSITION` sont ignorés
+tant qu'une carte à asservissement ne les implémente pas. Aucun `static_assert`
+n'est répété ici. La macro `CAN_STRUCT` de `cnfx-can` vérifie la taille, la
+copie triviale et la plage d'identifiants sur 11 bits.
 
-## Import in another project
+## Importer dans un autre projet
 
 ```ini
 lib_deps =
 	https://github.com/Valrobotik/cnfx-can.git
 	https://github.com/Valrobotik/cnfx-motor-lib.git
 ```
-
