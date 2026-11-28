@@ -1,10 +1,10 @@
-# cnfx-dc-drv
+# cnfx-motor-lib
 
-Dual DRV8837 DC driver library and STM32F103 firmware for the CNFX dc-drv
-board. The library and the PCB firmware live in the same repository; the
+Motor control library and firmware for the CNFX dev-dc-drv and quad-dc-drv
+boards. The library and the PCB firmware live in the same repository; the
 library is still importable from any other PlatformIO project.
 
-The CAN core is [cnfx-can](https://github.com/Galacs/cnfx-can). The library
+The CAN core is [cnfx-can](https://github.com/Valrobotik/cnfx-can). The library
 owns the motor command message and the client-side `Motor` API. The
 board-specific pin map and DRV8837 output code live in the firmware folder.
 
@@ -63,7 +63,7 @@ range.
 
 ```ini
 lib_deps =
-	https://github.com/Galacs/cnfx-can.git
-	https://github.com/Galacs/cnfx-dc-drv.git
+	https://github.com/Valrobotik/cnfx-can.git
+	https://github.com/Valrobotik/cnfx-motor-lib.git
 ```
 

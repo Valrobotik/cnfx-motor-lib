@@ -1,8 +1,12 @@
 {
-  "name": "cnfx-dc-drv",
+  "name": "cnfx-motor-lib",
   "version": "0.1.0",
-  "description": "Dual DRV8837 DC driver library and firmware for CNFX robots.",
+  "description": "Motor control library and firmware for CNFX robots.",
   "keywords": "can, motor, dc, drv8837, stm32, esp32",
   "frameworks": "arduino",
-  "platforms": "*"
+  "platforms": "*",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Valrobotik/cnfx-motor-lib.git"
+  }
 }
