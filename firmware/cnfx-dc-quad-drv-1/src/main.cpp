@@ -10,33 +10,22 @@ using cnfx::can::read_node_id;
 using cnfx::motor::Mode;
 using cnfx::motor::t_command;
 
-static constexpr uint8_t CHANNEL_COUNT = 4;
-static const uint32_t SLEEP_PINS[CHANNEL_COUNT] = {DC_1_SLEEP, DC_2_SLEEP,
-                                                   DC_3_SLEEP, DC_4_SLEEP};
-static const uint32_t IN1_PINS[CHANNEL_COUNT] = {DC_1_IN1, DC_2_IN1, DC_3_IN1,
-                                                 DC_4_IN1};
-static const uint32_t IN2_PINS[CHANNEL_COUNT] = {DC_1_IN2, DC_2_IN2, DC_3_IN2,
-                                                 DC_4_IN2};
-
 CanController can;
 static uint8_t node_id;
 
-static void apply(uint8_t channel, int percent) {
+static void apply(uint32_t in1, uint32_t in2, int percent) {
   const int speed = constrain(percent, -100, 100);
   const int duty = map(abs(speed), 0, 100, 0, 255);
 
-  const uint32_t in1_pin = IN1_PINS[channel];
-  const uint32_t in2_pin = IN2_PINS[channel];
-
   if (speed > 0) {
-    analogWrite(in2_pin, 0);
-    analogWrite(in1_pin, duty);
+    analogWrite(in2, 0);
+    analogWrite(in1, duty);
   } else if (speed < 0) {
-    analogWrite(in1_pin, 0);
-    analogWrite(in2_pin, duty);
+    analogWrite(in1, 0);
+    analogWrite(in2, duty);
   } else {
-    analogWrite(in1_pin, 0);
-    analogWrite(in2_pin, 0);
+    analogWrite(in1, 0);
+    analogWrite(in2, 0);
   }
 }
 
@@ -47,11 +36,24 @@ static void on_command(const t_command& command) {
   if (command.mode != Mode::PWM) {
     return;
   }
-  if (command.channel >= CHANNEL_COUNT) {
-    return;
-  }
 
-  apply(command.channel, static_cast<int>(command.value));
+  const int percent = static_cast<int>(command.value);
+  switch (command.channel) {
+    case 0:
+      apply(DC_1_IN1, DC_1_IN2, percent);
+      break;
+    case 1:
+      apply(DC_2_IN1, DC_2_IN2, percent);
+      break;
+    case 2:
+      apply(DC_3_IN1, DC_3_IN2, percent);
+      break;
+    case 3:
+      apply(DC_4_IN1, DC_4_IN2, percent);
+      break;
+    default:
+      break;
+  }
 }
 
 void setup() {
@@ -63,14 +65,33 @@ void setup() {
   // PB8 (TIM4_CH3) drives the DRV8837.
   pinMode(DC_4_IN1_UNUSED, INPUT);
 
-  for (uint8_t i = 0; i < CHANNEL_COUNT; ++i) {
-    pinMode(SLEEP_PINS[i], OUTPUT);
-    pinMode(IN1_PINS[i], OUTPUT);
-    pinMode(IN2_PINS[i], OUTPUT);
-    digitalWrite(SLEEP_PINS[i], HIGH);
-    digitalWrite(IN1_PINS[i], LOW);
-    digitalWrite(IN2_PINS[i], LOW);
-  }
+  pinMode(DC_1_SLEEP, OUTPUT);
+  pinMode(DC_1_IN1, OUTPUT);
+  pinMode(DC_1_IN2, OUTPUT);
+  digitalWrite(DC_1_SLEEP, HIGH);
+  digitalWrite(DC_1_IN1, LOW);
+  digitalWrite(DC_1_IN2, LOW);
+
+  pinMode(DC_2_SLEEP, OUTPUT);
+  pinMode(DC_2_IN1, OUTPUT);
+  pinMode(DC_2_IN2, OUTPUT);
+  digitalWrite(DC_2_SLEEP, HIGH);
+  digitalWrite(DC_2_IN1, LOW);
+  digitalWrite(DC_2_IN2, LOW);
+
+  pinMode(DC_3_SLEEP, OUTPUT);
+  pinMode(DC_3_IN1, OUTPUT);
+  pinMode(DC_3_IN2, OUTPUT);
+  digitalWrite(DC_3_SLEEP, HIGH);
+  digitalWrite(DC_3_IN1, LOW);
+  digitalWrite(DC_3_IN2, LOW);
+
+  pinMode(DC_4_SLEEP, OUTPUT);
+  pinMode(DC_4_IN1, OUTPUT);
+  pinMode(DC_4_IN2, OUTPUT);
+  digitalWrite(DC_4_SLEEP, HIGH);
+  digitalWrite(DC_4_IN1, LOW);
+  digitalWrite(DC_4_IN2, LOW);
 
   can.register_handler<t_command>(&on_command);
 }
