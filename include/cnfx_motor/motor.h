@@ -5,7 +5,7 @@
 #include "messages.h"
 
 namespace cnfx {
-namespace dcdrv {
+namespace motor {
 
 class Motor {
  public:
@@ -21,5 +21,5 @@ class Motor {
   uint8_t channel_;
 };
 
-}  // namespace dcdrv
+}  // namespace motor
 }  // namespace cnfx

@@ -1,10 +1,10 @@
 #include <Arduino.h>
 
 #include <cnfx_can/cnfx_can.h>
-#include <cnfx_dc_drv/dc_drv.h>
+#include <cnfx_motor/motor.h>
 
 using cnfx::can::CanController;
-using cnfx::dcdrv::Motor;
+using cnfx::motor::Motor;
 
 // Must match the SEL jumpers on the dc-drv board.
 #define DC_DRV_NODE 1

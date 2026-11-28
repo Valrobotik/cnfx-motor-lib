@@ -14,10 +14,10 @@ trouvent dans le dossier `firmware`.
 
 ```cpp
 #include <cnfx_can/cnfx_can.h>
-#include <cnfx_dc_drv/dc_drv.h>
+#include <cnfx_motor/motor.h>
 
 using cnfx::can::CanController;
-using cnfx::dcdrv::Motor;
+using cnfx::motor::Motor;
 
 CanController can;
 Motor motor(can, 1, 0);   // nœud 1 de la carte, canal 0
@@ -47,7 +47,7 @@ même enveloppe de message.
 
 ## Message sur le bus
 
-Le message est défini dans `include/cnfx_dc_drv/messages.h`.
+Le message est défini dans `include/cnfx_motor/messages.h`.
 
 ```cpp
 CAN_STRUCT(t_command, cnfx::can::make_id(1, 0),

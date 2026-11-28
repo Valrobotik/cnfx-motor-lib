@@ -1,14 +1,14 @@
 #include <Arduino.h>
 
 #include <cnfx_can/cnfx_can.h>
-#include <cnfx_dc_drv/messages.h>
+#include <cnfx_motor/messages.h>
 
 #include "pins.h"
 
 using cnfx::can::CanController;
 using cnfx::can::read_node_id;
-using cnfx::dcdrv::Mode;
-using cnfx::dcdrv::t_command;
+using cnfx::motor::Mode;
+using cnfx::motor::t_command;
 
 static const uint32_t SLEEP_PINS[2] = {DC_1_SLEEP, DC_2_SLEEP};
 static const uint32_t IN1_PINS[2] = {DC_1_IN1, DC_2_IN1};

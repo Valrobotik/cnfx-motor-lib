@@ -3,7 +3,7 @@
 #include <cnfx_can/can_struct.h>
 
 namespace cnfx {
-namespace dcdrv {
+namespace motor {
 
 constexpr uint8_t MOTION_LIBRARY_ID = 1;
 constexpr uint8_t MOTOR_COMMAND_MESSAGE_ID = 0;
@@ -21,5 +21,5 @@ CAN_STRUCT(t_command, cnfx::can::make_id(MOTION_LIBRARY_ID, MOTOR_COMMAND_MESSAG
   float value;
 );
 
-}  // namespace dcdrv
+}  // namespace motor
 }  // namespace cnfx

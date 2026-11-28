@@ -1,7 +1,7 @@
-#include "cnfx_dc_drv/dc_drv.h"
+#include "cnfx_motor/motor.h"
 
 namespace cnfx {
-namespace dcdrv {
+namespace motor {
 
 Motor::Motor(can::CanController& can, uint8_t node, uint8_t channel)
     : can_(&can), node_(node), channel_(channel) {}
@@ -19,5 +19,5 @@ bool Motor::set_pwm(float percent) { return set_speed(percent); }
 
 bool Motor::stop() { return set_speed(0.0f); }
 
-}  // namespace dcdrv
+}  // namespace motor
 }  // namespace cnfx
