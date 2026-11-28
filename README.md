@@ -35,7 +35,7 @@ CanController can;
 Motor motor(can, 1, 0);   // nœud 1 de la carte, canal 0
 
 void setup() {
-  can.begin(GPIO_NUM_11, GPIO_NUM_12);  // exemple ESP32 (RX, TX)
+  can.begin(GPIO_NUM_47, GPIO_NUM_48);  // CB-1 : RX, TX
   motor.set(Mode::PWM, 50);             // PWM à 50 %
 }
 

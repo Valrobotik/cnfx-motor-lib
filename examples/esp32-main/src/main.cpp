@@ -56,7 +56,8 @@ static void apply_step(uint8_t index) {
 
 void setup() {
   Serial.begin(115200);
-  if (!can.begin(GPIO_NUM_11, GPIO_NUM_12)) {
+  // CB-1 CAN pins: RX = GPIO47, TX = GPIO48.
+  if (!can.begin(GPIO_NUM_47, GPIO_NUM_48)) {
     Serial.println("CAN init failed");
   }
   apply_step(step);
