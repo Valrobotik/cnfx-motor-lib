@@ -7,8 +7,19 @@ PlatformIO.
 
 La bibliothèque de transport CAN est [cnfx-can](https://github.com/Valrobotik/cnfx-can).
 La bibliothèque possède le message de commande moteur et l'API `Motor` côté
-client. Le plan de brochage propre à la carte et le code de sortie DRV8837 se
-trouvent dans le dossier `firmware`.
+client. Les plans de brochage propres aux cartes et le code de sortie DRV8837 se
+trouvent dans les dossiers `firmware/`.
+
+## Firmware
+
+| Carte | Dossier | Canaux |
+| --- | --- | --- |
+| CNFX Dev DC Driver 1 | `firmware/cnfx-dev-dc-drv-1` | 2 |
+| CNFX DC Quad Driver 1 | `firmware/cnfx-dc-quad-drv-1` | 4 |
+
+La révision 01 de la carte quad utilise PB15 comme pont de routage sur
+`/IN1_3`. PB8 (TIM4_CH3) est la broche timer qui pilote le DRV8837. Le firmware
+laisse PB15 en entrée et ne la configure jamais en sortie.
 
 ## API utilisateur
 
@@ -32,16 +43,17 @@ void loop() {
 }
 ```
 
-- `Motor(can, node, channel)` prend le nœud et le canal. Le canal 0 correspond à
-  DC_1 et le canal 1 à DC_2.
+- `Motor(can, node, channel)` prend le nœud et le canal. Sur la carte dev, les
+  canaux 0 et 1 commandent DC_1 et DC_2. Sur la carte quad, les canaux 0 à 3
+  commandent M1 à M4.
 - `set_speed(percent)` et `set_pwm(percent)` règlent le rapport cyclique PWM en
   pourcentage. Le firmware utilise `constrain` et `map` d'Arduino pour ramener
   `-100..+100` dans `0..255`.
 - `stop()` appelle `set_speed(0)`. Le firmware met les deux broches IN à l'état
   bas (roue libre).
 
-La carte dc-drv n'a pas de codeur, donc `set_speed` est un pourcentage de PWM et
-le message sur le bus transporte `mode = PWM`. Les cartes à asservissement
+Les cartes dc-drv n'ont pas de codeur, donc `set_speed` est un pourcentage de PWM
+et le message sur le bus transporte `mode = PWM`. Les cartes à asservissement
 exposeront leur propre `set_speed` en rad/s et un `set_position` en rad, avec la
 même enveloppe de message.
 
@@ -61,10 +73,10 @@ CAN_STRUCT(t_command, cnfx::can::make_id(1, 0),
 `Mode` prend les valeurs `PWM = 0` (pourcentage), `SPEED = 1` (rad/s) et
 `POSITION = 2` (rad).
 
-Le firmware dc-drv accepte uniquement `PWM`. `SPEED` et `POSITION` sont ignorés
-tant qu'une carte à asservissement ne les implémente pas. Aucun `static_assert`
-n'est répété ici. La macro `CAN_STRUCT` de `cnfx-can` vérifie la taille, la
-copie triviale et la plage d'identifiants sur 11 bits.
+Les firmwares dc-drv acceptent uniquement `PWM`. `SPEED` et `POSITION` sont
+ignorés tant qu'une carte à asservissement ne les implémente pas. Aucun
+`static_assert` n'est répété ici. La macro `CAN_STRUCT` de `cnfx-can` vérifie la
+taille, la copie triviale et la plage d'identifiants sur 11 bits.
 
 ## Importer dans un autre projet
 
