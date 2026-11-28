@@ -28,6 +28,7 @@ laisse PB15 en entrée et ne la configure jamais en sortie.
 #include <cnfx_motor/motor.h>
 
 using cnfx::can::CanController;
+using cnfx::motor::Mode;
 using cnfx::motor::Motor;
 
 CanController can;
@@ -35,7 +36,7 @@ Motor motor(can, 1, 0);   // nœud 1 de la carte, canal 0
 
 void setup() {
   can.begin(GPIO_NUM_11, GPIO_NUM_12);  // exemple ESP32 (RX, TX)
-  motor.set_speed(50);                  // PWM à 50 %
+  motor.set(Mode::PWM, 50);             // PWM à 50 %
 }
 
 void loop() {
@@ -46,15 +47,13 @@ void loop() {
 - `Motor(can, node, channel)` prend le nœud et le canal. Sur la carte dev, les
   canaux 0 et 1 commandent DC_1 et DC_2. Sur la carte quad, les canaux 0 à 3
   commandent M1 à M4.
-- `set_speed(percent)` et `set_pwm(percent)` règlent le rapport cyclique PWM en
-  pourcentage. Le firmware utilise `constrain` et `map` d'Arduino pour ramener
-  `-100..+100` dans `0..255`.
-- `stop()` appelle `set_speed(0)`. Le firmware met les deux broches IN à l'état
-  bas (roue libre).
+- `set(mode, value)` envoie une commande. Le mode choisit l'unité : `PWM` en
+  pourcentage, `SPEED` en rad/s, `POSITION` en rad et `TORQUE` en N·m.
+- Une valeur `PWM` nulle arrête le moteur : le firmware met les deux broches IN
+  à l'état bas (roue libre).
 
-Les cartes dc-drv n'ont pas de codeur, donc `set_speed` est un pourcentage de PWM
-et le message sur le bus transporte `mode = PWM`. Les cartes à asservissement
-exposeront leur propre `set_speed` en rad/s et un `set_position` en rad, avec la
+Les cartes dc-drv n'ont pas de codeur : seul le mode `PWM` est implémenté. Les
+cartes à asservissement pourront traiter `SPEED`, `POSITION` ou `TORQUE` avec la
 même enveloppe de message.
 
 ## Message sur le bus
@@ -70,8 +69,8 @@ CAN_STRUCT(t_command, cnfx::can::make_id(1, 0),
 );
 ```
 
-`Mode` prend les valeurs `PWM = 0` (pourcentage), `SPEED = 1` (rad/s) et
-`POSITION = 2` (rad).
+`Mode` prend les valeurs `PWM = 0` (pourcentage), `SPEED = 1` (rad/s),
+`POSITION = 2` (rad) et `TORQUE = 3` (N·m).
 
 Les firmwares dc-drv acceptent uniquement `PWM`. `SPEED` et `POSITION` sont
 ignorés tant qu'une carte à asservissement ne les implémente pas. Aucun

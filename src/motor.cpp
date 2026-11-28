@@ -6,18 +6,14 @@ namespace motor {
 Motor::Motor(can::CanController& can, uint8_t node, uint8_t channel)
     : can_(&can), node_(node), channel_(channel) {}
 
-bool Motor::set_speed(float percent) {
+bool Motor::set(Mode mode, float value) {
   t_command command = {};
   command.node = node_;
   command.channel = channel_;
-  command.mode = Mode::PWM;
-  command.value = percent;
+  command.mode = mode;
+  command.value = value;
   return can_->send(command);
 }
-
-bool Motor::set_pwm(float percent) { return set_speed(percent); }
-
-bool Motor::stop() { return set_speed(0.0f); }
 
 }  // namespace motor
 }  // namespace cnfx

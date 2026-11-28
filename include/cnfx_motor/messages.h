@@ -12,6 +12,7 @@ enum class Mode : uint8_t {
   PWM = 0,       // value in percent
   SPEED = 1,     // value in rad/s
   POSITION = 2,  // value in rad
+  TORQUE = 3,    // value in N*m
 };
 
 CAN_STRUCT(t_command, cnfx::can::make_id(MOTION_LIBRARY_ID, MOTOR_COMMAND_MESSAGE_ID),

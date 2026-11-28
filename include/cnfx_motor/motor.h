@@ -11,9 +11,9 @@ class Motor {
  public:
   Motor(can::CanController& can, uint8_t node, uint8_t channel);
 
-  bool set_speed(float percent);
-  bool set_pwm(float percent);
-  bool stop();
+  // mode selects the unit of value: PWM in percent, SPEED in rad/s,
+  // POSITION in rad, TORQUE in N*m.
+  bool set(Mode mode, float value);
 
  private:
   can::CanController* can_;

@@ -4,6 +4,7 @@
 #include <cnfx_motor/motor.h>
 
 using cnfx::can::CanController;
+using cnfx::motor::Mode;
 using cnfx::motor::Motor;
 
 // Must match the SEL jumpers on the dc-drv board.
@@ -23,8 +24,8 @@ static void apply_step(uint8_t index) {
     case 0:
       Serial.println("forward");
       {
-        const bool left_ok = left.set_speed(50);
-        const bool right_ok = right.set_speed(50);
+        const bool left_ok = left.set(Mode::PWM, 50);
+        const bool right_ok = right.set(Mode::PWM, 50);
         if (!left_ok || !right_ok) {
           Serial.println("forward tx failed");
         }
@@ -32,14 +33,14 @@ static void apply_step(uint8_t index) {
       break;
     case 1:
       Serial.println("spin");
-      left.set_speed(30);
-      right.set_speed(-30);
+      left.set(Mode::PWM, 30);
+      right.set(Mode::PWM, -30);
       break;
     case 2:
       Serial.println("stop");
       {
-        const bool left_ok = left.stop();
-        const bool right_ok = right.stop();
+        const bool left_ok = left.set(Mode::PWM, 0);
+        const bool right_ok = right.set(Mode::PWM, 0);
         if (!left_ok || !right_ok) {
           Serial.println("stop tx failed");
         }
@@ -47,8 +48,8 @@ static void apply_step(uint8_t index) {
       break;
     case 3:
       Serial.println("reverse");
-      left.set_speed(-50);
-      right.set_speed(-50);
+      left.set(Mode::PWM, -50);
+      right.set(Mode::PWM, -50);
       break;
   }
 }
